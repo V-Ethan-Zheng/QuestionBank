@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多学科复习题库</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .subject-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .subject-tab {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .subject-tab:hover { background: #e2e8f0; }
+    .subject-tab.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .nav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .count-pill {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .nav-item.active .count-pill {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tag-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    main {
+      padding: 20px 28px 60px;
+      max-width: 1040px;
+      width: 100%;
+    }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      background: #0f172a;
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .badge-type { background: #ede9fe; color: #5b21b6; }
+    .badge-status-mastered { background: #dcfce7; color: #166534; }
+    .badge-status-wrong { background: #fee2e2; color: #991b1b; }
+    .badge-status-starred { background: #fef3c7; color: #92400e; }
+    .q-content {
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+    .options-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: #f8fafc; }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: #1d4ed8; font-weight: 600; }
+    .opt-btn.selected-correct { border-color: var(--success); background: #f0fdf4; color: #166534; font-weight: 600; }
+    .opt-btn.selected-wrong { border-color: var(--danger); background: #fef2f2; color: #991b1b; font-weight: 600; }
+    .mc-actions {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .q-images img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .answer-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .note-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .note-row input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 580px;
+      max-width: 92vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 16px;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <span id="brandTitle">多学科复习题库</span>
+        <button class="btn btn-sm" onclick="resetFilters()">重置</button>
+      </div>
+
+      <div class="subject-tabs" id="subjectTabs"></div>
+
+      <div class="section-title">复习状态</div>
+      <div id="statusFilters"></div>
+
+      <div class="section-title">章节目录</div>
+      <div id="chapterFilters"></div>
+
+      <div class="section-title">题目类型</div>
+      <div id="typeFilters"></div>
+
+      <div class="section-title">知识点标签</div>
+      <div class="tag-cloud" id="tagFilters"></div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <input
+          id="searchInput"
+          class="search-input"
+          placeholder="搜索题目编码（如 DS-06-FB-001）、题干关键词或笔记..."
+          onkeydown="if(event.key==='Enter') searchQuestions()"
+        />
+        <button class="btn" onclick="searchQuestions()">搜索</button>
+        <button class="btn" onclick="seedSamples()">导入示例题</button>
+        <button class="btn btn-primary" onclick="openAddModal()">+ 手动录题</button>
+      </div>
+
+      <div class="stats-bar" id="statsBar"></div>
+      <div id="questionList"></div>
+      <div id="paginationBar"></div>
+    </main>
+  </div>
+
+  <!-- 新增题目弹窗 -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 style="margin-top:0">手动录入题目</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="form-group">
+          <label>章节（留空可自动识别）</label>
+          <select id="fChapter"></select>
+        </div>
+        <div class="form-group">
+          <label>题型</label>
+          <select id="fType"></select>
+        </div>
+        <div class="form-group">
+          <label>难度 (1-3)</label>
+          <select id="fDifficulty">
+            <option value="1">1 - 易</option>
+            <option value="2" selected>2 - 中</option>
+            <option value="3">3 - 难</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>题干 *</label>
+        <textarea id="fContent" rows="3" placeholder="输入题目内容..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>选项（每行一个，如 A. xxx；非选择题留空）</label>
+        <textarea id="fOptions" rows="4" placeholder="A. ...&#10;B. ...&#10;C. ...&#10;D. ..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>正确答案 *</label>
+        <input id="fAnswer" placeholder="如 B 或 ABD 或 513" />
+      </div>
+      <div class="form-group">
+        <label>解析（可选）</label>
+        <textarea id="fExplanation" rows="2"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-group">
+          <label>知识点标签（逗号分隔，留空自动识别）</label>
+          <input id="fTags" placeholder="如 二叉树性质, 递归" />
+        </div>
+        <div class="form-group">
+          <label>题目来源</label>
+          <input id="fSourceName" placeholder="手动录入" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button class="btn" onclick="closeAddModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitNewQuestion()">保存入库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑题目弹窗 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3 style="margin-top:0">编辑题目 <span id="editCodeBadge" class="code-badge" style="margin-left:8px"></span></h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="form-group">
+          <label>章节</label>
+          <select id="eChapter"></select>
+        </div>
+        <div class="form-group">
+          <label>题型</label>
+          <select id="eType"></select>
+        </div>
+        <div class="form-group">
+          <label>难度 (1-3)</label>
+          <select id="eDifficulty">
+            <option value="1">1 - 易</option>
+            <option value="2">2 - 中</option>
+            <option value="3">3 - 难</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>题干 *</label>
+        <textarea id="eContent" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>选项（每行一个，如 A. xxx；非选择题留空）</label>
+        <textarea id="eOptions" rows="4"></textarea>
+      </div>
+      <div class="form-group">
+        <label>正确答案 *</label>
+        <input id="eAnswer" />
+      </div>
+      <div class="form-group">
+        <label>解析</label>
+        <textarea id="eExplanation" rows="2"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-group">
+          <label>知识点标签（逗号分隔）</label>
+          <input id="eTags" />
+        </div>
+        <div class="form-group">
+          <label>题目来源</label>
+          <input id="eSourceName" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button class="btn" onclick="closeEditModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitEditQuestion()">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      subject: {{ default_subject | default("ds") | tojson }},
+      chapter: "",
+      q_type: "",
+      tag: "",
+      status: "",
+      limit: 20,
+      offset: 0,
+      total: 0,
+      meta: null,
+      questionsByCode: {},
+      editingCode: null,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label || `已复制: ${text}`);
+      } catch {
+        prompt("请手动复制：", text);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `请求失败 (${res.status})`);
+      }
+      return data;
+    }
+
+    function subjectQuery(extra = {}) {
+      const params = new URLSearchParams();
+      params.set("subject", state.subject);
+      for (const [k, v] of Object.entries(extra)) {
+        if (v !== undefined && v !== null && v !== "") {
+          params.set(k, String(v));
+        }
+      }
+      return params.toString();
+    }
+
+    async function loadMeta() {
+      const data = await fetchJson(`/api/meta?${subjectQuery({ chapter: state.chapter })}`);
+      state.meta = data;
+      document.title = `${data.subject_name}复习题库`;
+      document.getElementById("brandTitle").textContent = `${data.subject_name}题库`;
+      document.getElementById("searchInput").placeholder =
+        `搜索题目编码（如 ${data.prefix}-01-SC-001）、题干关键词或笔记...`;
+      renderSubjectTabs();
+      renderSidebar();
+      renderStats();
+      populateModalSelects();
+    }
+
+    function renderSubjectTabs() {
+      const container = document.getElementById("subjectTabs");
+      const subjects = state.meta.subjects || [];
+      container.innerHTML = subjects
+        .map(s => `
+          <button class="subject-tab ${s.key === state.subject ? "active" : ""}"
+                  onclick="switchSubject('${escapeHtml(s.key)}')">
+            ${escapeHtml(s.name)} (${escapeHtml(s.prefix)})
+          </button>
+        `)
+        .join("");
+    }
+
+    async function switchSubject(subjectKey) {
+      if (subjectKey === state.subject) return;
+      state.subject = subjectKey;
+      state.chapter = "";
+      state.q_type = "";
+      state.tag = "";
+      state.status = "";
+      state.offset = 0;
+      document.getElementById("searchInput").value = "";
+      await loadMeta();
+      await loadQuestions();
+    }
+
+    function renderStats() {
+      const s = state.meta.stats;
+      document.getElementById("statsBar").innerHTML = `
+        <span>当前学科：<b>${escapeHtml(state.meta.subject_name)}</b></span>
+        <span>总题数：<b>${s.total}</b></span>
+        <span>未做：<b>${s.by_status.todo || 0}</b></span>
+        <span>错题本：<b>${s.by_status.wrong || 0}</b></span>
+        <span>已掌握：<b>${s.by_status.mastered || 0}</b></span>
+        <span>收藏：<b>${s.by_status.starred || 0}</b></span>
+      `;
+    }
+
+    function renderSidebar() {
+      const { chapters, question_types, study_statuses, tags, stats } = state.meta;
+
+      let statusHtml = `<button class="nav-item ${state.status === "" ? "active" : ""}" onclick="setFilter('status','')">
+        <span>全部题目</span><span class="count-pill">${stats.total}</span></button>`;
+      for (const [k, v] of Object.entries(study_statuses)) {
+        statusHtml += `<button class="nav-item ${state.status === k ? "active" : ""}" onclick="setFilter('status','${k}')">
+          <span>${escapeHtml(v)}</span><span class="count-pill">${stats.by_status[k] || 0}</span></button>`;
+      }
+      document.getElementById("statusFilters").innerHTML = statusHtml;
+
+      let chapHtml = `<button class="nav-item ${state.chapter === "" ? "active" : ""}" onclick="setFilter('chapter','')">
+        <span>全部章节</span><span class="count-pill">${stats.total}</span></button>`;
+      for (const [k, v] of Object.entries(chapters)) {
+        chapHtml += `<button class="nav-item ${state.chapter === k ? "active" : ""}" onclick="setFilter('chapter','${k}')">
+          <span>${escapeHtml(v)}</span><span class="count-pill">${stats.by_chapter[k] || 0}</span></button>`;
+      }
+      document.getElementById("chapterFilters").innerHTML = chapHtml;
+
+      let typeHtml = `<button class="nav-item ${state.q_type === "" ? "active" : ""}" onclick="setFilter('q_type','')">
+        <span>全部题型</span><span class="count-pill">${stats.total}</span></button>`;
+      for (const [k, v] of Object.entries(question_types)) {
+        typeHtml += `<button class="nav-item ${state.q_type === k ? "active" : ""}" onclick="setFilter('q_type','${k}')">
+          <span>${escapeHtml(v)} (${escapeHtml(k)})</span><span class="count-pill">${stats.by_type[k] || 0}</span></button>`;
+      }
+      document.getElementById("typeFilters").innerHTML = typeHtml;
+
+      const tagHtml = tags
+        .map(t => `<button class="tag-chip ${state.tag === t.name ? "active" : ""}" onclick="toggleTag('${escapeHtml(t.name)}')">${escapeHtml(t.name)} (${t.count})</button>`)
+        .join("");
+      document.getElementById("tagFilters").innerHTML = tagHtml || `<span style="font-size:12px;color:#94a3b8">暂无标签</span>`;
+    }
+
+    function populateModalSelects() {
+      const chapOptions = Object.entries(state.meta.chapters)
+        .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v)}</option>`)
+        .join("");
+      document.getElementById("fChapter").innerHTML = `<option value="">自动识别</option>` + chapOptions;
+      document.getElementById("eChapter").innerHTML = chapOptions;
+
+      const typeOptions = Object.entries(state.meta.question_types)
+        .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v)} (${escapeHtml(k)})</option>`)
+        .join("");
+      document.getElementById("fType").innerHTML = typeOptions;
+      document.getElementById("eType").innerHTML = typeOptions;
+    }
+
+    async function setFilter(key, val) {
+      state[key] = val;
+      if (key === "chapter") state.tag = "";
+      state.offset = 0;
+      await loadMeta();
+      await loadQuestions();
+    }
+
+    async function toggleTag(tagName) {
+      state.tag = state.tag === tagName ? "" : tagName;
+      state.offset = 0;
+      renderSidebar();
+      await loadQuestions();
+    }
+
+    async function searchQuestions() {
+      state.offset = 0;
+      await loadQuestions();
+    }
+
+    async function resetFilters() {
+      state.chapter = "";
+      state.q_type = "";
+      state.tag = "";
+      state.status = "";
+      state.offset = 0;
+      document.getElementById("searchInput").value = "";
+      await loadMeta();
+      await loadQuestions();
+    }
+
+    async function loadQuestions() {
+      const query = subjectQuery({
+        chapter: state.chapter,
+        q_type: state.q_type,
+        tag: state.tag,
+        status: state.status,
+        q: document.getElementById("searchInput").value.trim(),
+        limit: state.limit,
+        offset: state.offset,
+      });
+      const data = await fetchJson(`/api/questions?${query}`);
+      state.total = data.total;
+      if (state.offset >= data.total && state.offset > 0) {
+        state.offset = Math.max(0, Math.floor((data.total - 1) / state.limit) * state.limit);
+        return loadQuestions();
+      }
+      renderQuestions(data.items);
+      renderPagination();
+    }
+
+    function normalizeAnswerLetters(q) {
+      let raw = String(q.answer || "").trim().toUpperCase();
+      if (q.q_type === "TF") {
+        if (["对", "T", "TRUE", "正确", "√"].includes(raw)) raw = "A";
+        else if (["错", "F", "FALSE", "错误", "×"].includes(raw)) raw = "B";
+      }
+      const letters = raw.replace(/[^A-Z]/g, "");
+      return [...new Set(letters.split(""))].sort().join("");
+    }
+
+    function isMultiChoiceQuestion(q) {
+      if (q.q_type === "MC") return true;
+      if (q.q_type === "TF") return false;
+      return normalizeAnswerLetters(q).length > 1;
+    }
+
+    function renderQuestions(items) {
+      state.questionsByCode = {};
+      const container = document.getElementById("questionList");
+      if (!items.length) {
+        const isEmptyDb = state.meta && state.meta.stats && state.meta.stats.total === 0;
+        container.innerHTML = `
+          <div class="empty">
+            <div>${isEmptyDb ? `当前「${escapeHtml(state.meta.subject_name)}」题库暂无题目。` : "当前筛选条件下暂无匹配题目。"}</div>
+            <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+              <button class="btn btn-primary" onclick="seedSamples()">导入内置示例题</button>
+              <button class="btn" onclick="openAddModal()">+ 手动录题</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(q => {
+        state.questionsByCode[q.code] = q;
+        const isMc = isMultiChoiceQuestion(q);
+        const statusBadge = q.status !== "todo"
+          ? `<span id="status-badge-${escapeHtml(q.code)}" class="badge badge-status-${escapeHtml(q.status)}">${escapeHtml(q.status_name)}${q.wrong_count ? ` (${q.wrong_count})` : ""}</span>`
+          : `<span id="status-badge-${escapeHtml(q.code)}" style="display:none"></span>`;
+        const tagBadges = q.tags.map(t => `<span class="badge"># ${escapeHtml(t)}</span>`).join("");
+        const optionsHtml = q.options.length
+          ? `<div class="options-list">${q.options.map(opt => `
+              <button class="opt-btn" data-key="${escapeHtml(opt.key)}" onclick="checkOption(this, '${escapeHtml(q.code)}', '${escapeHtml(opt.key)}')">
+                <b>${escapeHtml(opt.key)}.</b> ${escapeHtml(opt.text)}
+              </button>`).join("")}</div>
+              ${isMc ? `<div class="mc-actions">
+                <button class="btn btn-sm btn-primary" onclick="submitMultiChoice('${escapeHtml(q.code)}')">提交答案</button>
+                <span style="font-size:12px;color:#64748b">多选题：可先点选多个选项再提交判分</span>
+              </div>` : ""}`
+          : "";
+        const imagesHtml = q.images.length
+          ? `<div class="q-images">${q.images.map(img => `<img src="/media/${escapeHtml(img)}?subject=${encodeURIComponent(state.subject)}" alt="题目配图" />`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="card" id="card-${escapeHtml(q.code)}">
+            <div class="card-header">
+              <div class="badges">
+                <span class="code-badge">${escapeHtml(q.code)}</span>
+                <span class="badge badge-type">${escapeHtml(q.q_type_name)}</span>
+                <span class="badge">${escapeHtml(q.chapter_name)}</span>
+                ${statusBadge}
+                ${tagBadges}
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm" onclick="openEditModal('${escapeHtml(q.code)}')">编辑</button>
+                <button class="btn btn-sm" onclick="copyText('${escapeHtml(q.code)}', '已复制编码：${escapeHtml(q.code)}')">复制编码</button>
+                <button class="btn btn-sm btn-primary" onclick="copyText('请帮我讲解这道题：${escapeHtml(q.code)}', '已复制提问模板，可直接发给 AI')">复制问 AI</button>
+              </div>
+            </div>
+
+            <div class="q-content">${escapeHtml(q.content)}</div>
+            ${imagesHtml}
+            ${optionsHtml}
+
+            <div id="ans-${escapeHtml(q.code)}" class="answer-box" style="display:none">
+              <div><b>正确答案：</b>${escapeHtml(q.answer)}</div>
+              ${q.explanation ? `<div style="margin-top:6px"><b>解析：</b>${escapeHtml(q.explanation)}</div>` : ""}
+              ${q.source_name ? `<div style="margin-top:6px;font-size:12px;color:#64748b">来源：${escapeHtml(q.source_name)} ${q.source_url ? `<a href="${escapeHtml(q.source_url)}" target="_blank" rel="noopener noreferrer">原链接</a>` : ""}</div>` : ""}
+            </div>
+
+            <div class="card-footer">
+              <button class="btn btn-sm" onclick="toggleAnswer('${escapeHtml(q.code)}')">显示 / 隐藏答案</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="markStatus('${escapeHtml(q.code)}', 'mastered')">已掌握</button>
+                <button class="btn btn-sm" onclick="markStatus('${escapeHtml(q.code)}', 'wrong', 1)">加入错题本</button>
+                <button class="btn btn-sm" onclick="markStatus('${escapeHtml(q.code)}', 'starred')">收藏</button>
+                <button class="btn btn-sm" style="color:#dc2626" onclick="deleteQuestion('${escapeHtml(q.code)}')">删除</button>
+              </div>
+            </div>
+
+            <div class="note-row">
+              <input id="note-${escapeHtml(q.code)}" value="${escapeHtml(q.user_note)}" placeholder="写下你的个人复盘笔记..." />
+              <button class="btn btn-sm" onclick="saveNote('${escapeHtml(q.code)}')">保存笔记</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPagination() {
+      const bar = document.getElementById("paginationBar");
+      if (!state.total) {
+        bar.innerHTML = "";
+        return;
+      }
+      const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
+      const curPage = Math.floor(state.offset / state.limit) + 1;
+      bar.innerHTML = `
+        <div class="pagination-bar">
+          <span>第 <b>${curPage}</b> / <b>${totalPages}</b> 页（共 <b>${state.total}</b> 题，每页 ${state.limit} 题）</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="goPage(-1)" ${curPage <= 1 ? "disabled" : ""}>上一页</button>
+            <button class="btn btn-sm" onclick="goPage(1)" ${curPage >= totalPages ? "disabled" : ""}>下一页</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function goPage(delta) {
+      const nextOffset = state.offset + delta * state.limit;
+      if (nextOffset < 0 || nextOffset >= state.total) return;
+      state.offset = nextOffset;
+      await loadQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleAnswer(code) {
+      const el = document.getElementById(`ans-${code}`);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function updateCardStatusBadge(updatedQuestion) {
+      if (!updatedQuestion) return;
+      state.questionsByCode[updatedQuestion.code] = updatedQuestion;
+      const badge = document.getElementById(`status-badge-${updatedQuestion.code}`);
+      if (!badge) return;
+      if (updatedQuestion.status === "todo") {
+        badge.style.display = "none";
+        badge.className = "badge";
+        badge.textContent = "";
+      } else {
+        badge.style.display = "inline-block";
+        badge.className = `badge badge-status-${updatedQuestion.status}`;
+        badge.textContent = `${updatedQuestion.status_name}${updatedQuestion.wrong_count ? ` (${updatedQuestion.wrong_count})` : ""}`;
+      }
+    }
+
+    async function persistStudyResult(code, isRight) {
+      const status = isRight ? "mastered" : "wrong";
+      const wrongDelta = isRight ? 0 : 1;
+      const data = await fetchJson(`/api/questions/${encodeURIComponent(code)}/study?subject=${encodeURIComponent(state.subject)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, wrong_delta: wrongDelta }),
+      });
+      updateCardStatusBadge(data.question);
+      await loadMeta();
+    }
+
+    async function checkOption(btn, code, chosenKey) {
+      const q = state.questionsByCode[code];
+      if (!q) return;
+      const card = document.getElementById(`card-${code}`);
+      if (isMultiChoiceQuestion(q)) {
+        card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected-correct", "selected-wrong"));
+        btn.classList.toggle("selected");
+        return;
+      }
+
+      card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected", "selected-correct", "selected-wrong"));
+      const expected = normalizeAnswerLetters(q);
+      const chosen = String(chosenKey || "").trim().toUpperCase();
+      const isRight = expected.length > 0 && chosen === expected;
+      btn.classList.add(isRight ? "selected-correct" : "selected-wrong");
+      document.getElementById(`ans-${code}`).style.display = "block";
+      showToast(isRight ? "回答正确！已标记为已掌握" : `回答有误，正确答案是 ${q.answer}`);
+      try {
+        await persistStudyResult(code, isRight);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function submitMultiChoice(code) {
+      const q = state.questionsByCode[code];
+      if (!q) return;
+      const card = document.getElementById(`card-${code}`);
+      const selectedBtns = Array.from(card.querySelectorAll(".opt-btn.selected"));
+      if (!selectedBtns.length) {
+        showToast("请先选择至少一个选项");
+        return;
+      }
+      const chosenSet = [...new Set(selectedBtns.map(b => (b.dataset.key || "").trim().toUpperCase()))]
+        .filter(Boolean)
+        .sort()
+        .join("");
+      const expected = normalizeAnswerLetters(q);
+      const isRight = expected.length > 0 && chosenSet === expected;
+
+      card.querySelectorAll(".opt-btn").forEach(b => {
+        b.classList.remove("selected-correct", "selected-wrong");
+        const k = (b.dataset.key || "").trim().toUpperCase();
+        if (b.classList.contains("selected")) {
+          b.classList.add(expected.includes(k) ? "selected-correct" : "selected-wrong");
+        }
+      });
+
+      document.getElementById(`ans-${code}`).style.display = "block";
+      showToast(isRight ? "回答正确！已标记为已掌握" : `回答有误，正确答案是 ${q.answer}`);
+      try {
+        await persistStudyResult(code, isRight);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function markStatus(code, status, wrongDelta = 0) {
+      try {
+        await fetchJson(`/api/questions/${encodeURIComponent(code)}/study?subject=${encodeURIComponent(state.subject)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status, wrong_delta: wrongDelta }),
+        });
+        showToast(`已标记 ${code}`);
+        await loadMeta();
+        await loadQuestions();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function saveNote(code) {
+      const note = document.getElementById(`note-${code}`).value;
+      try {
+        const data = await fetchJson(`/api/questions/${encodeURIComponent(code)}/study?subject=${encodeURIComponent(state.subject)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_note: note }),
+        });
+        if (data.question) state.questionsByCode[code] = data.question;
+        showToast("笔记已保存");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteQuestion(code) {
+      if (!confirm(`确认删除题目 ${code} 吗？`)) return;
+      try {
+        await fetchJson(`/api/questions/${encodeURIComponent(code)}?subject=${encodeURIComponent(state.subject)}`, {
+          method: "DELETE",
+        });
+        showToast(`已删除 ${code}`);
+        await loadMeta();
+        await loadQuestions();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function seedSamples() {
+      try {
+        const data = await fetchJson(`/api/seed?subject=${encodeURIComponent(state.subject)}`, {
+          method: "POST",
+        });
+        showToast(`示例题导入完成：新增 ${data.added} 题，跳过 ${data.skipped} 题`);
+        await loadMeta();
+        await loadQuestions();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function openAddModal() { document.getElementById("addModal").classList.add("open"); }
+    function closeAddModal() { document.getElementById("addModal").classList.remove("open"); }
+
+    async function submitNewQuestion() {
+      const content = document.getElementById("fContent").value.trim();
+      const answer = document.getElementById("fAnswer").value.trim();
+      if (!content || !answer) {
+        alert("请填写题干和正确答案");
+        return;
+      }
+      const rawOpts = document.getElementById("fOptions").value.trim();
+      const options = rawOpts ? rawOpts.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
+      const payload = {
+        chapter: document.getElementById("fChapter").value || null,
+        q_type: document.getElementById("fType").value,
+        difficulty: Number(document.getElementById("fDifficulty").value || 2),
+        content,
+        options,
+        answer,
+        explanation: document.getElementById("fExplanation").value.trim(),
+        tags: document.getElementById("fTags").value.trim(),
+        source_name: document.getElementById("fSourceName").value.trim() || "手动录入",
+      };
+      try {
+        const data = await fetchJson(`/api/questions?subject=${encodeURIComponent(state.subject)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        closeAddModal();
+        document.getElementById("fContent").value = "";
+        document.getElementById("fOptions").value = "";
+        document.getElementById("fAnswer").value = "";
+        document.getElementById("fExplanation").value = "";
+        document.getElementById("fTags").value = "";
+        document.getElementById("fSourceName").value = "";
+        showToast(data.created ? `入库成功：${data.code}` : `题目已存在：${data.code}`);
+        await loadMeta();
+        await loadQuestions();
+      } catch (err) {
+        alert(`保存失败：${err.message}`);
+      }
+    }
+
+    function openEditModal(code) {
+      const q = state.questionsByCode[code];
+      if (!q) return;
+      state.editingCode = code;
+      document.getElementById("editCodeBadge").textContent = code;
+      document.getElementById("eChapter").value = q.chapter;
+      document.getElementById("eType").value = q.q_type;
+      document.getElementById("eDifficulty").value = String(q.difficulty || 2);
+      document.getElementById("eContent").value = q.content || "";
+      document.getElementById("eOptions").value = (q.options || []).map(o => `${o.key}. ${o.text}`).join("\n");
+      document.getElementById("eAnswer").value = q.answer || "";
+      document.getElementById("eExplanation").value = q.explanation || "";
+      document.getElementById("eTags").value = (q.tags || []).join(", ");
+      document.getElementById("eSourceName").value = q.source_name || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      state.editingCode = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    async function submitEditQuestion() {
+      const code = state.editingCode;
+      if (!code) return;
+      const content = document.getElementById("eContent").value.trim();
+      const answer = document.getElementById("eAnswer").value.trim();
+      if (!content || !answer) {
+        alert("题干和正确答案不能为空");
+        return;
+      }
+      const rawOpts = document.getElementById("eOptions").value.trim();
+      const options = rawOpts ? rawOpts.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
+      const payload = {
+        chapter: document.getElementById("eChapter").value,
+        q_type: document.getElementById("eType").value,
+        difficulty: Number(document.getElementById("eDifficulty").value || 2),
+        content,
+        options,
+        answer,
+        explanation: document.getElementById("eExplanation").value.trim(),
+        tags: document.getElementById("eTags").value.trim(),
+        source_name: document.getElementById("eSourceName").value.trim(),
+      };
+      try {
+        await fetchJson(`/api/questions/${encodeURIComponent(code)}/meta?subject=${encodeURIComponent(state.subject)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        closeEditModal();
+        showToast(`已更新题目 ${code}`);
+        await loadMeta();
+        await loadQuestions();
+      } catch (err) {
+        alert(`保存修改失败：${err.message}`);
+      }
+    }
+
+    (async () => {
+      await loadMeta();
+      await loadQuestions();
+    })();
+  </script>
+</body>
+</html>

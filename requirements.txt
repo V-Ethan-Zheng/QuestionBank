@@ -1,0 +1,9 @@
+# 桌面端 GUI（必需）
+PySide6>=6.5
+
+# 本地 Web 界面（可选，运行 app.py 时需要）
+flask>=3.0
+
+# 站点爬虫基类（可选，使用 scrapers/base.py 时需要）
+requests>=2.31
+beautifulsoup4>=4.12

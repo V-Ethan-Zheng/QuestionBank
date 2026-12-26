@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+gui_error.log
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/images/
+data/*.json
+data/.extra_reviews_imported
+new/*.html
